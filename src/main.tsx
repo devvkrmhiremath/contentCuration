@@ -1,43 +1,38 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { createTheme, ThemeProvider } from '@fluentui/react';
+import ReactDOM from 'react-dom';
+import { ChakraProvider, extendTheme } from '@chakra-ui/react';
 import { ErrorBoundary, ToastProvider } from './components';
 import App from './App';
 import './styles/index.css';
 
-const cornerstoneTheme = createTheme({
-  palette: {
-    themePrimary: '#FA4616',
-    themeLighterAlt: '#FFF7F5',
-    themeLighter: '#FFDDD2',
-    themeLight: '#FFBFAB',
-    themeTertiary: '#FF8361',
-    themeSecondary: '#FA5528',
-    themeDarkAlt: '#E03D12',
-    themeDark: '#BD330F',
-    themeDarker: '#8B260B',
-    neutralLighterAlt: '#F7F8FA',
-    neutralLighter: '#F0F2F5',
-    neutralLight: '#E8EBF0',
-    neutralQuaternaryAlt: '#D2D8E0',
-    neutralQuaternary: '#CAD0D9',
-    neutralTertiaryAlt: '#C2C9D2',
-    neutralTertiary: '#A0AEC0',
-    neutralSecondary: '#718096',
-    neutralPrimaryAlt: '#4A5568',
-    neutralPrimary: '#2D3748',
-    neutralDark: '#1A202C',
-    black: '#171923',
-    white: '#FFFFFF',
+const theme = extendTheme({
+  config: {
+    initialColorMode: 'light',
+    useSystemColorMode: false,
   },
-  defaultFontStyle: {
-    fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  colors: {
+    brand: {
+      50: '#FFF7F5',
+      100: '#FFDDD2',
+      200: '#FFBFAB',
+      300: '#FF8361',
+      400: '#FA5528',
+      500: '#FA4616',  // primary
+      600: '#E03D12',
+      700: '#BD330F',
+      800: '#8B260B',
+      900: '#4A1204',
+    },
+  },
+  fonts: {
+    heading: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    body: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
 });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.render(
   <React.StrictMode>
-    <ThemeProvider theme={cornerstoneTheme}>
+    <ChakraProvider theme={theme}>
       <ErrorBoundary>
         <ToastProvider>
           <div className="curation-app-root">
@@ -45,6 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           </div>
         </ToastProvider>
       </ErrorBoundary>
-    </ThemeProvider>
-  </React.StrictMode>
+    </ChakraProvider>
+  </React.StrictMode>,
+  document.getElementById('root')
 );

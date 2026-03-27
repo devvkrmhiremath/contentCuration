@@ -8,6 +8,8 @@ export interface TrainingItem {
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   format: 'Video' | 'E-Learning' | 'Instructor-Led' | 'Document' | 'Workshop';
   completionDate?: string;
+  language?: string;
+  subtitles?: string;
 }
 
 export interface ChatMessage {

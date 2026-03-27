@@ -28,6 +28,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [currentResults, setCurrentResults] = useState<TrainingItem[]>([]);
   const [lastSearchQuery, setLastSearchQuery] = useState('');
+  const [detectedLanguage, setDetectedLanguage] = useState('English');
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -55,8 +56,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     setLastSearchQuery(query);
 
     try {
-      const results = await searchTrainings(query);
+      const { results, detectedLanguage: lang } = await searchTrainings(query);
       setCurrentResults(results);
+      setDetectedLanguage(lang);
       setSearchHistory((prev) =>
         prev.includes(query) ? prev : [...prev, query]
       );
@@ -146,10 +148,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       <div className="content-scroll-area">
         {hasNoContent && <WelcomeScreen onSuggestionClick={handleSearch} />}
 
-        {/* Single status bar for latest search (not all messages) */}
-        {lastAssistantMsg && !isSearching && (
-          <SearchStatusBar message={lastAssistantMsg} />
-        )}
+        {/* Status bar removed as per user request to save space */}
 
         {/* Loading indicator */}
         {isSearching && <SearchingIndicator query={lastSearchQuery} />}
@@ -161,6 +160,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               items={currentResults}
               selectedItems={selectedItems}
               onToggleItem={onToggleItem}
+              queryLanguage={detectedLanguage}
             />
           </div>
         )}

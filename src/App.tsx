@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Sidebar, ChatArea, PdfPreview, SelectedItemsPanel, useToast } from './components';
 import { ChatSession, ChatMessage, TrainingItem } from './types';
 
+const STORAGE_KEY = 'content-curation-sessions';
+
 const createNewSession = (): ChatSession => ({
   id: `session-${Date.now()}`,
   title: 'New Chat',
@@ -10,12 +12,35 @@ const createNewSession = (): ChatSession => ({
   selectedItems: [],
 });
 
+const loadSessions = (): ChatSession[] => {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) return [createNewSession()];
+    const parsed = JSON.parse(data);
+    return parsed.map((session: any) => ({
+      ...session,
+      createdAt: new Date(session.createdAt),
+      messages: session.messages.map((m: any) => ({
+        ...m,
+        timestamp: new Date(m.timestamp),
+      })),
+    }));
+  } catch (e) {
+    console.error('Failed to load sessions', e);
+    return [createNewSession()];
+  }
+};
+
 const App: React.FC = () => {
-  const [sessions, setSessions] = useState<ChatSession[]>([createNewSession()]);
-  const [activeSessionId, setActiveSessionId] = useState(sessions[0].id);
+  const [sessions, setSessions] = useState<ChatSession[]>(() => loadSessions());
+  const [activeSessionId, setActiveSessionId] = useState(sessions[0]?.id || createNewSession().id);
   const [showPreview, setShowPreview] = useState(false);
   const [showSelectedPanel, setShowSelectedPanel] = useState(false);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  }, [sessions]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const canCreateNewChat = activeSession.messages.length > 0;
